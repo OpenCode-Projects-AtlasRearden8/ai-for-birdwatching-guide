@@ -1,0 +1,16 @@
+{
+  "name": "ai-for-birdwatching-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A beginner-friendly, local-first field companion for AI-assisted bird identification and eBird practice.",
+  "license": "MIT",
+  "author": "Asdale Dynamics, LLC",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build-site.js",
+    "check": "node scripts/check.js",
+    "test": "node --test"
+  }
+}
