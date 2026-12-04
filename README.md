@@ -11,6 +11,13 @@ Published by **Asdale Dynamics, LLC**. Copyright (c) 2026 Asdale Dynamics, LLC.
 - Beginners who feel overwhelmed by field guides, apps, and conflicting advice.
 - Anyone who wants a calm, repeatable birding practice with less screen time and better notes.
 
+## What this manual will not do
+
+- It will not identify a bird for you. It teaches you how to reason with the tools you already have.
+- It will not promise that an eBird reviewer will accept a record. It teaches you how to document honestly.
+- It will not replace a local field guide, a club mentor, or official eBird and Merlin help pages.
+- It will not ask you to upload personal data, create an account for this project, or use an API key.
+
 ## What is inside
 
 | Chapter | What it helps you do |
@@ -25,9 +32,15 @@ Published by **Asdale Dynamics, LLC**. Copyright (c) 2026 Asdale Dynamics, LLC.
 
 The manual also has a static HTML site generated from the Markdown chapters. The printable checklist chapter has print-friendly styling.
 
+## How to use this manual
+
+Start with [Getting started](docs/01-getting-started.md). It gives you the observe-record-check loop that the rest of the chapters build on. Then read the chapter that matches your current frustration: conflicting app results, songs you cannot place, trips that never go to plan, notes you cannot use later, or a sighting you are not sure how to report.
+
+Print [Printable checklists](docs/07-printable-checklists.md) and keep one page in your field bag. The manual is designed to be read in short sessions, tried in the field, and revisited after a week of notes. You do not need to finish it before you start birding.
+
 ## Usage
 
-Requirements: Node.js 18 or newer. There are no npm dependencies to install. Python 3 is optional, for serving the site locally.
+Requirements: Node.js 18 or newer. There are no npm dependencies to install. Python 3 is optional, for serving the site locally. Everything runs offline.
 
 Clone or enter the project folder, then run the commands below from the project root.
 
@@ -49,7 +62,11 @@ You can also open `site/index.html` directly in a browser after building. The ge
 
 ### Editing workflow
 
-There is no Makefile and no build step for the Markdown chapters. Edit files in `docs/`, run `npm run build`, and commit the regenerated `site/` pages.
+The Markdown files in `docs/` are the source. The only build step is `npm run build`, which regenerates `site/`. Edit a chapter, run the build, then run the checks and tests again.
+
+```bash
+npm run build && npm test && npm run check
+```
 
 ### Verify the project
 
@@ -59,11 +76,13 @@ npm test && npm run check && npm run build
 
 The test suite checks that:
 
+- `idea.md` has all five demand fields on separate labeled lines and ends with `VERDICT: BUILD`.
 - At least three chapters have 3,000 or more words.
 - Local Markdown links resolve to real files.
 - The README has a Usage section with runnable commands.
-- The LICENSE contains the required copyright line.
+- The LICENSE contains the exact required copyright line.
 - The site builds and every generated page has working local links.
+- Printable checklists render real checkboxes and a print button.
 - Forbidden unfinished-content markers are absent.
 
 ## Project layout

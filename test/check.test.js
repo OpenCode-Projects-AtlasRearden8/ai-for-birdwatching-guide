@@ -13,6 +13,20 @@ test("the full content and site gate passes", () => {
   assert.ok(stats.substantialDocs >= 3, "expected at least three 3000+ word chapters");
   assert.ok(stats.totalWords >= 12000, "expected a substantive total word count");
   assert.ok(stats.generatedPages >= 3, "expected at least three generated site pages");
+  assert.equal(stats.ideaFields, 5, "idea.md should have all five demand fields");
+  assert.equal(stats.ideaVerdict, "VERDICT: BUILD");
+});
+
+test("idea.md keeps each demand field on its own labeled line", () => {
+  const idea = fs.readFileSync(path.join(__dirname, "..", "idea.md"), "utf8");
+  const lines = idea.trim().split(/\r?\n/);
+  assert.equal(lines.length, 6);
+  const labels = ["Problem:", "Who:", "Today:", "Alternatives:", "Why this wins:"];
+  labels.forEach((label, index) => {
+    assert.ok(lines[index].startsWith(label + " "), `${label} should start line ${index + 1}`);
+    assert.ok(lines[index].slice(label.length).trim().length >= 20, `${label} should be specific`);
+  });
+  assert.equal(lines[5], "VERDICT: BUILD");
 });
 
 test("the four main chapters clear the 3000-word bar", () => {

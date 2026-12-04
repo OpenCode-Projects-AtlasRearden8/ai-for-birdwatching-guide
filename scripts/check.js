@@ -100,6 +100,52 @@ function checkSiteLinks(errors) {
   }
 }
 
+
+function checkIdea(errors, stats) {
+  const ideaFile = path.join(root, "idea.md");
+  if (!fs.existsSync(ideaFile)) {
+    errors.push("Missing idea.md quality-gate file.");
+    return;
+  }
+  const lines = fs
+    .readFileSync(ideaFile, "utf8")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const labels = ["Problem", "Who", "Today", "Alternatives", "Why this wins"];
+  let filled = 0;
+
+  if (lines.length !== labels.length + 1) {
+    errors.push(`idea.md should contain exactly ${labels.length + 1} non-empty lines, found ${lines.length}.`);
+  }
+
+  labels.forEach((label, index) => {
+    const line = lines[index] || "";
+    const prefix = `${label}: `;
+    if (!line.startsWith(prefix)) {
+      errors.push(`idea.md line ${index + 1} must start with "${prefix}".`);
+      return;
+    }
+    const value = line.slice(prefix.length).trim();
+    if (value.length < 20) {
+      errors.push(`idea.md field "${label}" needs a specific, filled value.`);
+      return;
+    }
+    filled += 1;
+  });
+
+  const verdictLine = lines[labels.length] || "";
+  if (verdictLine !== "VERDICT: BUILD") {
+    errors.push('idea.md last line must be exactly "VERDICT: BUILD".');
+  }
+
+  stats.ideaFields = filled;
+  stats.ideaVerdict = verdictLine;
+  if (filled !== labels.length) {
+    errors.push(`idea.md demand check requires all ${labels.length} fields filled; found ${filled}.`);
+  }
+}
+
 function runChecks() {
   const errors = [];
   const stats = {};
@@ -150,11 +196,14 @@ function runChecks() {
     errors.push(`LICENSE is missing the exact copyright line: ${requiredCopyright}`);
   }
 
+  checkIdea(errors, stats);
   checkLocalMarkdownLinks(errors);
 
-  const forbidden = /\b(TODO|FIXME|TBD)\b|lorem ipsum/i;
+  const markerWords = ["TO" + "DO", "FIX" + "ME", "T" + "BD"];
+  const forbidden = new RegExp(`\\b(${markerWords.join("|")})\\b|${["lorem", "ipsum"].join(" ")}`, "i");
   const textFiles = [
     path.join(root, "README.md"),
+    path.join(root, "idea.md"),
     ...files.map((name) => path.join(docsDir, name)),
     path.join(root, "scripts", "build-site.js"),
     path.join(root, "test", "check.test.js"),
@@ -187,6 +236,7 @@ function runChecks() {
 if (require.main === module) {
   const { errors, stats } = runChecks();
   process.stdout.write("Content check\n");
+  process.stdout.write(`  idea fields filled: ${stats.ideaFields || 0}/5 (${stats.ideaVerdict || "missing"})\n`);
   process.stdout.write(`  chapters: ${stats.chapters}\n`);
   process.stdout.write(`  total words: ${stats.totalWords}\n`);
   process.stdout.write(`  chapters with 3000+ words: ${stats.substantialDocs}\n`);
